@@ -105,7 +105,7 @@
     font-size: .875rem; font-weight: 600; color: var(--suave);
     margin: 0 0 .5rem;
   }
-  .lateral ul { list-style: none; margin: 0 0 2rem; padding: 0; }
+  .lateral ul { list-style: none; margin: 0; padding: 0; }
   #categorias button {
     display: flex; justify-content: space-between; gap: .75rem;
     width: 100%; text-align: left;
@@ -120,16 +120,6 @@
   #categorias button:disabled { opacity: .45; cursor: default; background: none; }
   .cuenta { color: var(--suave); font-variant-numeric: tabular-nums; }
   #categorias button[aria-pressed="true"] .cuenta { color: inherit; }
-  #letras { display: flex; flex-wrap: wrap; gap: .25rem; }
-  #letras button {
-    width: 2.1rem; height: 2.1rem;
-    font-family: var(--serif); font-size: 1rem; color: var(--acento);
-    background: none; border: 1px solid transparent; border-radius: 6px;
-    cursor: pointer;
-  }
-  #letras button:hover { background: var(--acento-fondo); }
-  #letras button:disabled { color: var(--suave); opacity: .35; cursor: default; background: none; }
-
   /* Lista */
   main:focus { outline: none; }
   .contador { margin: 0 0 1.75rem; color: var(--suave); font-size: .9375rem; }
@@ -183,6 +173,7 @@
     margin: .5rem 0 0; max-width: 66ch;
   }
   details { margin-top: .75rem; }
+  details + details { margin-top: .5rem; }
   summary {
     cursor: pointer; list-style: none;
     font-size: .9375rem; font-weight: 500; color: var(--acento);
@@ -228,7 +219,6 @@
   @media (max-width: 860px) {
     .cuerpo { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
     .lateral { position: static; max-height: none; overflow: visible; }
-    .lateral ul { margin-bottom: 1.25rem; }
     #categorias { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .5rem; }
     #categorias li { flex: none; }
     #categorias button {
@@ -267,10 +257,6 @@
       <h2>Categorías</h2>
       <ul id="categorias"></ul>
     </nav>
-    <nav aria-label="Índice alfabético">
-      <h2>Ir a la letra</h2>
-      <div id="letras"></div>
-    </nav>
   </aside>
 
   <main id="resultados" tabindex="-1">
@@ -300,7 +286,7 @@
   const SIN_CATEGORIA = "Sin categoría";
 
   const $ = id => document.getElementById(id);
-  const refs = { q: $("q"), cats: $("categorias"), letras: $("letras"), lista: $("lista"), contador: $("contador"), main: $("resultados") };
+  const refs = { q: $("q"), cats: $("categorias"), lista: $("lista"), contador: $("contador"), main: $("resultados") };
   const estado = { q: "", cat: null };
   let conceptos = [];
   let categorias = [];
@@ -373,7 +359,6 @@
   function mostrarError() {
     refs.contador.textContent = "";
     refs.cats.replaceChildren();
-    refs.letras.replaceChildren();
     const caja = el("div", "aviso");
     caja.setAttribute("role", "alert");
     caja.append(
@@ -393,7 +378,6 @@
     const porTexto = conceptos.filter(c => tokens.every(t => c.busqueda.includes(t)));
     const visibles = estado.cat ? porTexto.filter(c => c.categoria === estado.cat) : porTexto;
     renderCategorias(porTexto);
-    renderLetras(visibles);
     renderLista(visibles);
     const total = conceptos.length, n = visibles.length;
     const palabra = total === 1 ? "concepto" : "conceptos";
@@ -435,29 +419,6 @@
     refs.cats.replaceChildren(frag);
   }
 
-  function renderLetras(visibles) {
-    const todas = [...new Set(conceptos.map(c => c.letra))].sort((a, b) =>
-      (a === "#") - (b === "#") || a.localeCompare(b));
-    const activas = new Set(visibles.map(c => c.letra));
-    const frag = document.createDocumentFragment();
-    todas.forEach(l => {
-      const b = el("button", null, l);
-      b.type = "button";
-      b.setAttribute("aria-label", l === "#" ? "Ir a los términos que empiezan por un número o símbolo" : `Ir a la letra ${l}`);
-      if (!activas.has(l)) b.disabled = true;
-      b.addEventListener("click", () => irALetra(l));
-      frag.append(b);
-    });
-    refs.letras.replaceChildren(frag);
-  }
-
-  function irALetra(l) {
-    const h = $("letra-" + (l === "#" ? "num" : l));
-    if (!h) return;
-    h.scrollIntoView({ block: "start", behavior: sinMovimiento() ? "auto" : "smooth" });
-    h.focus({ preventScroll: true });
-  }
-
   function renderLista(visibles) {
     if (!visibles.length) {
       const caja = el("div", "aviso");
@@ -488,8 +449,6 @@
     grupos.forEach((items, letra) => {
       const sec = el("section", "grupo");
       const h = el("h2", "letra", letra);
-      h.id = "letra-" + (letra === "#" ? "num" : letra);
-      h.tabIndex = -1;
       const cont = el("div", "entradas");
       items.forEach(c => cont.append(crearEntrada(c)));
       sec.append(h, cont);
@@ -519,35 +478,30 @@
 
     if (c.definicion) art.append(el("p", "definicion", c.definicion));
 
-    if (c.contexto || c.ejemplos.length) {
-      const det = document.createElement("details");
-      const sum = document.createElement("summary");
-      sum.textContent = c.contexto && c.ejemplos.length ? "Contexto técnico y ejemplos"
-        : c.contexto ? "Contexto técnico" : (c.ejemplos.length > 1 ? "Ejemplos" : "Ejemplo");
-      const cuerpo = el("div", "detalle");
-      const conTitulos = c.contexto && c.ejemplos.length;
-      if (c.contexto) {
-        const s = el("section");
-        if (conTitulos) s.append(el("h4", null, "Contexto técnico"));
-        s.append(el("p", null, c.contexto));
-        cuerpo.append(s);
-      }
-      if (c.ejemplos.length) {
-        const s = el("section");
-        if (conTitulos) s.append(el("h4", null, c.ejemplos.length > 1 ? "Ejemplos" : "Ejemplo"));
-        const ul = el("ul");
-        c.ejemplos.forEach(t => {
-          const li = el("li");
-          if (esComando(t)) li.append(el("code", null, t)); else li.textContent = t;
-          ul.append(li);
-        });
-        s.append(ul);
-        cuerpo.append(s);
-      }
-      det.append(sum, cuerpo);
-      art.append(det);
+    if (c.contexto) art.append(crearDesplegable("Contexto técnico", c.contexto, null));
+    if (c.ejemplos.length) {
+      art.append(crearDesplegable(c.ejemplos.length > 1 ? "Ejemplos" : "Ejemplo", null, c.ejemplos));
     }
     return art;
+  }
+
+  function crearDesplegable(titulo, texto, lista) {
+    const det = document.createElement("details");
+    const sum = document.createElement("summary");
+    sum.textContent = titulo;
+    const cuerpo = el("div", "detalle");
+    if (texto) cuerpo.append(el("p", null, texto));
+    if (lista) {
+      const ul = el("ul");
+      lista.forEach(t => {
+        const li = el("li");
+        if (esComando(t)) li.append(el("code", null, t)); else li.textContent = t;
+        ul.append(li);
+      });
+      cuerpo.append(ul);
+    }
+    det.append(sum, cuerpo);
+    return det;
   }
 
   // ---------- Enlaces a un concepto (#id) ----------
@@ -563,8 +517,7 @@
     const art = document.getElementById(id);
     if (!art) return;
     art.classList.add("destacada");
-    const det = art.querySelector("details");
-    if (det) det.open = true;
+    art.querySelectorAll("details").forEach(d => { d.open = true; });
     art.scrollIntoView({ block: "start", behavior: sinMovimiento() ? "auto" : "smooth" });
   }
 
