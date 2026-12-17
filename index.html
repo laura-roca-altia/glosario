@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Glosario de Azure y la nube</title>
+<meta name="description" content="Glosario de conceptos de Azure y computación en la nube: infraestructura, redes, desarrollo e integración.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papel: #F5F7F7;
+    --superficie: #FFFFFF;
+    --tinta: #17212A;
+    --suave: #56636E;
+    --linea: #D9E0E3;
+    --acento: #0B6663;
+    --acento-fondo: #DDEEEC;
+    --serif: "Literata", Georgia, "Times New Roman", serif;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --papel: #0E1518;
+      --superficie: #151F24;
+      --tinta: #E7EDEF;
+      --suave: #9BA9B1;
+      --linea: #27353C;
+      --acento: #63C5BE;
+      --acento-fondo: #173231;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: auto; }
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  .contenedor {
+    max-width: 66rem;
+    margin-inline: auto;
+    padding-inline: clamp(1rem, 4vw, 2rem);
+  }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  .saltar {
+    position: absolute; left: 1rem; top: -4rem;
+    background: var(--acento); color: var(--papel);
+    padding: .5rem .9rem; border-radius: 6px; z-index: 10;
+  }
+  .saltar:focus { top: 1rem; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+  /* Cabecera */
+  .cabecera { padding-block: clamp(2rem, 6vw, 4rem) 2rem; }
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 .5rem;
+    text-wrap: balance;
+  }
+  .lead { margin: 0 0 1.5rem; color: var(--suave); font-size: 1.0625rem; }
+  .buscador { position: relative; max-width: 40rem; }
+  .buscador svg {
+    position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+    width: 1.15rem; height: 1.15rem; color: var(--suave); pointer-events: none;
+  }
+  .buscador input {
+    width: 100%;
+    padding: .85rem 1rem .85rem 2.9rem;
+    font: inherit; font-size: 1.0625rem;
+    color: var(--tinta);
+    background: var(--superficie);
+    border: 1px solid var(--linea);
+    border-radius: 10px;
+  }
+  .buscador input::placeholder { color: var(--suave); }
+
+  /* Cuerpo */
+  .cuerpo {
+    display: grid;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: 3rem;
+    padding-bottom: 5rem;
+  }
+  .lateral {
+    position: sticky; top: 1.5rem; align-self: start;
+    max-height: calc(100vh - 3rem); overflow-y: auto;
+  }
+  .lateral h2 {
+    font-size: .875rem; font-weight: 600; color: var(--suave);
+    margin: 0 0 .5rem;
+  }
+  .lateral ul { list-style: none; margin: 0 0 2rem; padding: 0; }
+  #categorias button {
+    display: flex; justify-content: space-between; gap: .75rem;
+    width: 100%; text-align: left;
+    font: inherit; font-size: .9375rem; color: inherit;
+    background: none; border: 0; border-radius: 6px;
+    padding: .4rem .6rem; cursor: pointer;
+  }
+  #categorias button:hover { background: color-mix(in srgb, var(--acento-fondo) 60%, transparent); }
+  #categorias button[aria-pressed="true"] {
+    background: var(--acento-fondo); color: var(--acento); font-weight: 600;
+  }
+  #categorias button:disabled { opacity: .45; cursor: default; background: none; }
+  .cuenta { color: var(--suave); font-variant-numeric: tabular-nums; }
+  #categorias button[aria-pressed="true"] .cuenta { color: inherit; }
+  #letras { display: flex; flex-wrap: wrap; gap: .25rem; }
+  #letras button {
+    width: 2.1rem; height: 2.1rem;
+    font-family: var(--serif); font-size: 1rem; color: var(--acento);
+    background: none; border: 1px solid transparent; border-radius: 6px;
+    cursor: pointer;
+  }
+  #letras button:hover { background: var(--acento-fondo); }
+  #letras button:disabled { color: var(--suave); opacity: .35; cursor: default; background: none; }
+
+  /* Lista */
+  main:focus { outline: none; }
+  .contador { margin: 0 0 1.75rem; color: var(--suave); font-size: .9375rem; }
+  .grupo {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    margin-bottom: 2.5rem;
+  }
+  .letra {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 3.25rem; line-height: 1;
+    color: var(--acento);
+    margin: 0;
+    position: sticky; top: 1.5rem; align-self: start;
+    scroll-margin-top: 1.5rem;
+  }
+  .entrada {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--linea);
+    scroll-margin-top: 1.5rem;
+    border-radius: 6px;
+  }
+  .entrada:first-child { padding-top: .35rem; }
+  .entrada:last-child { border-bottom: 0; }
+  .entrada.destacada {
+    background: var(--acento-fondo);
+    padding-inline: 1rem; margin-inline: -1rem;
+  }
+  .entrada-cab {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: space-between; gap: .25rem 1rem;
+  }
+  .termino {
+    margin: 0; font-family: var(--serif);
+    font-size: 1.4rem; font-weight: 600; line-height: 1.25;
+  }
+  .termino a { color: inherit; text-decoration: none; }
+  .termino a:hover {
+    text-decoration: underline; text-underline-offset: .2em;
+    text-decoration-color: var(--acento);
+  }
+  .etiqueta {
+    font: inherit; font-size: .8125rem; color: var(--acento);
+    background: none; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+    border-radius: 999px; padding: .1rem .65rem;
+  }
+  .etiqueta:hover { background: var(--acento-fondo); }
+  .definicion {
+    font-family: var(--serif); font-size: 1.0625rem; line-height: 1.65;
+    margin: .5rem 0 0; max-width: 66ch;
+  }
+  details { margin-top: .75rem; }
+  summary {
+    cursor: pointer; list-style: none;
+    font-size: .9375rem; font-weight: 500; color: var(--acento);
+    display: inline-flex; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: ""; display: inline-block;
+    width: .45em; height: .45em;
+    border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg); margin-right: .65em;
+    transition: transform .15s;
+  }
+  details[open] > summary::before { transform: rotate(45deg); }
+  .detalle {
+    margin-top: .75rem; padding-left: 1.1rem;
+    border-left: 2px solid var(--linea); max-width: 66ch;
+  }
+  .detalle h4 { margin: 0 0 .25rem; font-size: .875rem; font-weight: 600; color: var(--suave); }
+  .detalle p { margin: 0; font-family: var(--serif); line-height: 1.6; }
+  .detalle section + section { margin-top: 1rem; }
+  .detalle ul { margin: .25rem 0 0; padding-left: 1.1rem; }
+  .detalle li { margin-block: .3rem; }
+  code {
+    font-family: var(--mono); font-size: .875rem;
+    background: var(--superficie); border: 1px solid var(--linea);
+    border-radius: 4px; padding: .1rem .4rem; word-break: break-word;
+  }
+
+  .aviso {
+    background: var(--superficie); border: 1px solid var(--linea);
+    border-radius: 10px; padding: 1.25rem 1.5rem; max-width: 40rem;
+  }
+  .aviso p { margin: 0 0 .75rem; }
+  .aviso p:last-of-type { margin-bottom: 1rem; }
+  .aviso .secundario { color: var(--suave); font-size: .9375rem; }
+  .boton {
+    font: inherit; font-weight: 500; cursor: pointer;
+    color: var(--papel); background: var(--acento);
+    border: 0; border-radius: 8px; padding: .55rem 1rem;
+  }
+
+  @media (max-width: 860px) {
+    .cuerpo { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .lateral { position: static; max-height: none; overflow: visible; }
+    .lateral ul { margin-bottom: 1.25rem; }
+    #categorias { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .5rem; }
+    #categorias li { flex: none; }
+    #categorias button {
+      width: auto; white-space: nowrap; gap: .5rem;
+      border: 1px solid var(--linea); border-radius: 999px;
+    }
+  }
+  @media (max-width: 640px) {
+    .grupo { grid-template-columns: minmax(0, 1fr); }
+    .letra { position: static; font-size: 2.25rem; margin-bottom: .5rem; }
+    .entrada.destacada { margin-inline: -.75rem; padding-inline: .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="saltar" href="#resultados">Saltar a los conceptos</a>
+
+<header class="cabecera">
+  <div class="contenedor">
+    <h1>Glosario de Azure y la nube</h1>
+    <p class="lead">Conceptos de infraestructura, redes, desarrollo e integración.</p>
+    <div class="buscador" role="search">
+      <label class="sr-only" for="q">Buscar un concepto</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar un concepto, por ejemplo: latencia" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+</header>
+
+<div class="contenedor cuerpo">
+  <aside class="lateral">
+    <nav aria-label="Categorías">
+      <h2>Categorías</h2>
+      <ul id="categorias"></ul>
+    </nav>
+    <nav aria-label="Índice alfabético">
+      <h2>Ir a la letra</h2>
+      <div id="letras"></div>
+    </nav>
+  </aside>
+
+  <main id="resultados" tabindex="-1">
+    <p class="contador" id="contador" aria-live="polite">Cargando conceptos…</p>
+    <div id="lista"></div>
+    <noscript><p class="aviso">Este glosario necesita JavaScript para mostrar los conceptos. Actívalo en tu navegador y recarga la página.</p></noscript>
+  </main>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // Dirección del archivo JSON en Blob Storage.
+  const URL_DATOS = "https://conceptos.blob.core.windows.net/conceptos/conceptos.json";
+
+  // Orden en que se muestran las categorías. Las que no estén aquí aparecen después.
+  const ORDEN_CATEGORIAS = [
+    "Almacenamiento",
+    "Management and governance",
+    "Integración",
+    "Seguridad y redes",
+    "Cloud",
+    "Computación e infraestructura",
+    "Desarrollo"
+  ];
+  const SIN_CATEGORIA = "Sin categoría";
+
+  const $ = id => document.getElementById(id);
+  const refs = { q: $("q"), cats: $("categorias"), letras: $("letras"), lista: $("lista"), contador: $("contador"), main: $("resultados") };
+  const estado = { q: "", cat: null };
+  let conceptos = [];
+  let categorias = [];
+
+  const norm = s => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const slug = s => norm(s).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const sinMovimiento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esComando = t => /^(az|kubectl|docker|git|npm|pip)\s/.test(t);
+
+  function el(tag, clase, texto) {
+    const e = document.createElement(tag);
+    if (clase) e.className = clase;
+    if (texto != null) e.textContent = texto;
+    return e;
+  }
+
+  // ---------- Datos ----------
+  function preparar(d, usados) {
+    if (!d || typeof d !== "object") return null;
+    const texto = v => (typeof v === "string" && v.trim() ? v.trim() : "");
+    const termino = texto(d["término"]);
+    if (!termino) return null;
+    let ej = d["ejemplos"];
+    ej = Array.isArray(ej) ? ej : (typeof ej === "string" ? [ej] : []);
+    ej = ej.map(texto).filter(Boolean);
+    const c = {
+      termino,
+      definicion: texto(d["definición"]),
+      contexto: texto(d["contexto técnico"]),
+      ejemplos: ej,
+      categoria: texto(d["categoría"]) || SIN_CATEGORIA
+    };
+    c.terminoNorm = norm(termino);
+    const inicial = c.terminoNorm.charAt(0).toUpperCase();
+    c.letra = /[A-Z]/.test(inicial) ? inicial : "#";
+    c.busqueda = norm([termino, c.definicion, c.contexto, ...ej, c.categoria].join(" "));
+    const base = slug(termino) || "concepto";
+    let id = base, n = 2;
+    while (usados.has(id)) id = base + "-" + n++;
+    usados.add(id);
+    c.id = id;
+    return c;
+  }
+
+  async function cargar() {
+    refs.contador.textContent = "Cargando conceptos…";
+    refs.lista.replaceChildren();
+    try {
+      const r = await fetch(URL_DATOS, { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const datos = await r.json();
+      if (!Array.isArray(datos)) throw new Error("El archivo no es una lista de conceptos");
+      const usados = new Set();
+      conceptos = datos.map(d => preparar(d, usados)).filter(Boolean);
+      conceptos.sort((a, b) =>
+        (a.letra === "#") - (b.letra === "#") || a.terminoNorm.localeCompare(b.terminoNorm, "es"));
+      const presentes = new Set(conceptos.map(c => c.categoria));
+      const conocidas = ORDEN_CATEGORIAS.filter(c => presentes.has(c));
+      const otras = [...presentes]
+        .filter(c => !ORDEN_CATEGORIAS.includes(c) && c !== SIN_CATEGORIA)
+        .sort((a, b) => a.localeCompare(b, "es"));
+      categorias = [...conocidas, ...otras, ...(presentes.has(SIN_CATEGORIA) ? [SIN_CATEGORIA] : [])];
+      render();
+      resaltarDesdeHash();
+    } catch (e) {
+      mostrarError();
+    }
+  }
+
+  function mostrarError() {
+    refs.contador.textContent = "";
+    refs.cats.replaceChildren();
+    refs.letras.replaceChildren();
+    const caja = el("div", "aviso");
+    caja.setAttribute("role", "alert");
+    caja.append(
+      el("p", null, "No se ha podido cargar el glosario."),
+      el("p", "secundario", "Comprueba tu conexión y vuelve a intentarlo. Si administras el sitio, revisa que el contenedor tenga acceso de lectura público y que la cuenta de almacenamiento permita peticiones GET desde esta web (CORS).")
+    );
+    const b = el("button", "boton", "Reintentar");
+    b.type = "button";
+    b.addEventListener("click", cargar);
+    caja.append(b);
+    refs.lista.replaceChildren(caja);
+  }
+
+  // ---------- Pintado ----------
+  function render() {
+    const tokens = norm(estado.q).split(/\s+/).filter(Boolean);
+    const porTexto = conceptos.filter(c => tokens.every(t => c.busqueda.includes(t)));
+    const visibles = estado.cat ? porTexto.filter(c => c.categoria === estado.cat) : porTexto;
+    renderCategorias(porTexto);
+    renderLetras(visibles);
+    renderLista(visibles);
+    const total = conceptos.length, n = visibles.length;
+    const palabra = total === 1 ? "concepto" : "conceptos";
+    refs.contador.textContent = n === total ? `${total} ${palabra}` : `${n} de ${total} ${palabra}`;
+  }
+
+  function enfocar(contenedor, clave) {
+    const b = Array.from(contenedor.querySelectorAll("button")).find(x => x.dataset.clave === clave);
+    if (b) b.focus();
+  }
+
+  function seleccionarCategoria(cat) {
+    estado.cat = cat;
+    render();
+    enfocar(refs.cats, cat == null ? "" : cat);
+  }
+
+  function renderCategorias(porTexto) {
+    const cuentas = new Map();
+    porTexto.forEach(c => cuentas.set(c.categoria, (cuentas.get(c.categoria) || 0) + 1));
+    const nueva = (clave, etiqueta, n, activa, alPulsar) => {
+      const li = el("li");
+      const b = el("button");
+      b.type = "button";
+      b.dataset.clave = clave;
+      b.setAttribute("aria-pressed", String(activa));
+      b.append(el("span", null, etiqueta), el("span", "cuenta", String(n)));
+      if (n === 0 && !activa) b.disabled = true;
+      b.addEventListener("click", alPulsar);
+      li.append(b);
+      return li;
+    };
+    const frag = document.createDocumentFragment();
+    frag.append(nueva("", "Todas", porTexto.length, estado.cat === null, () => seleccionarCategoria(null)));
+    categorias.forEach(cat => {
+      frag.append(nueva(cat, cat, cuentas.get(cat) || 0, estado.cat === cat,
+        () => seleccionarCategoria(estado.cat === cat ? null : cat)));
+    });
+    refs.cats.replaceChildren(frag);
+  }
+
+  function renderLetras(visibles) {
+    const todas = [...new Set(conceptos.map(c => c.letra))].sort((a, b) =>
+      (a === "#") - (b === "#") || a.localeCompare(b));
+    const activas = new Set(visibles.map(c => c.letra));
+    const frag = document.createDocumentFragment();
+    todas.forEach(l => {
+      const b = el("button", null, l);
+      b.type = "button";
+      b.setAttribute("aria-label", l === "#" ? "Ir a los términos que empiezan por un número o símbolo" : `Ir a la letra ${l}`);
+      if (!activas.has(l)) b.disabled = true;
+      b.addEventListener("click", () => irALetra(l));
+      frag.append(b);
+    });
+    refs.letras.replaceChildren(frag);
+  }
+
+  function irALetra(l) {
+    const h = $("letra-" + (l === "#" ? "num" : l));
+    if (!h) return;
+    h.scrollIntoView({ block: "start", behavior: sinMovimiento() ? "auto" : "smooth" });
+    h.focus({ preventScroll: true });
+  }
+
+  function renderLista(visibles) {
+    if (!visibles.length) {
+      const caja = el("div", "aviso");
+      let msg = "No hay conceptos que mostrar.";
+      if (estado.q.trim()) {
+        msg = `Ningún concepto coincide con «${estado.q.trim()}»` + (estado.cat ? ` en ${estado.cat}` : "") + ".";
+      } else if (estado.cat) {
+        msg = `No hay conceptos en ${estado.cat}.`;
+      }
+      caja.append(el("p", null, msg), el("p", "secundario", "Prueba con otra palabra o quita los filtros."));
+      const b = el("button", "boton", "Quitar filtros");
+      b.type = "button";
+      b.addEventListener("click", () => {
+        estado.q = ""; estado.cat = null; refs.q.value = "";
+        render();
+        refs.q.focus();
+      });
+      caja.append(b);
+      refs.lista.replaceChildren(caja);
+      return;
+    }
+    const grupos = new Map();
+    visibles.forEach(c => {
+      if (!grupos.has(c.letra)) grupos.set(c.letra, []);
+      grupos.get(c.letra).push(c);
+    });
+    const frag = document.createDocumentFragment();
+    grupos.forEach((items, letra) => {
+      const sec = el("section", "grupo");
+      const h = el("h2", "letra", letra);
+      h.id = "letra-" + (letra === "#" ? "num" : letra);
+      h.tabIndex = -1;
+      const cont = el("div", "entradas");
+      items.forEach(c => cont.append(crearEntrada(c)));
+      sec.append(h, cont);
+      frag.append(sec);
+    });
+    refs.lista.replaceChildren(frag);
+  }
+
+  function crearEntrada(c) {
+    const art = el("article", "entrada");
+    art.id = c.id;
+
+    const cab = el("div", "entrada-cab");
+    const h3 = el("h3", "termino");
+    const a = el("a", null, c.termino);
+    a.href = "#" + c.id;
+    h3.append(a);
+    const cat = el("button", "etiqueta", c.categoria);
+    cat.type = "button";
+    cat.setAttribute("aria-label", `Filtrar por la categoría ${c.categoria}`);
+    cat.addEventListener("click", () => {
+      seleccionarCategoria(c.categoria);
+      refs.main.scrollIntoView({ block: "start", behavior: sinMovimiento() ? "auto" : "smooth" });
+    });
+    cab.append(h3, cat);
+    art.append(cab);
+
+    if (c.definicion) art.append(el("p", "definicion", c.definicion));
+
+    if (c.contexto || c.ejemplos.length) {
+      const det = document.createElement("details");
+      const sum = document.createElement("summary");
+      sum.textContent = c.contexto && c.ejemplos.length ? "Contexto técnico y ejemplos"
+        : c.contexto ? "Contexto técnico" : (c.ejemplos.length > 1 ? "Ejemplos" : "Ejemplo");
+      const cuerpo = el("div", "detalle");
+      const conTitulos = c.contexto && c.ejemplos.length;
+      if (c.contexto) {
+        const s = el("section");
+        if (conTitulos) s.append(el("h4", null, "Contexto técnico"));
+        s.append(el("p", null, c.contexto));
+        cuerpo.append(s);
+      }
+      if (c.ejemplos.length) {
+        const s = el("section");
+        if (conTitulos) s.append(el("h4", null, c.ejemplos.length > 1 ? "Ejemplos" : "Ejemplo"));
+        const ul = el("ul");
+        c.ejemplos.forEach(t => {
+          const li = el("li");
+          if (esComando(t)) li.append(el("code", null, t)); else li.textContent = t;
+          ul.append(li);
+        });
+        s.append(ul);
+        cuerpo.append(s);
+      }
+      det.append(sum, cuerpo);
+      art.append(det);
+    }
+    return art;
+  }
+
+  // ---------- Enlaces a un concepto (#id) ----------
+  function resaltarDesdeHash() {
+    document.querySelectorAll(".entrada.destacada").forEach(e => e.classList.remove("destacada"));
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    if (!id || !conceptos.some(c => c.id === id)) return;
+    if (!document.getElementById(id)) {
+      estado.q = ""; estado.cat = null; refs.q.value = "";
+      render();
+    }
+    const art = document.getElementById(id);
+    if (!art) return;
+    art.classList.add("destacada");
+    const det = art.querySelector("details");
+    if (det) det.open = true;
+    art.scrollIntoView({ block: "start", behavior: sinMovimiento() ? "auto" : "smooth" });
+  }
+
+  // ---------- Eventos ----------
+  refs.q.addEventListener("input", () => { estado.q = refs.q.value; render(); });
+  refs.q.addEventListener("keydown", e => {
+    if (e.key === "Escape" && refs.q.value) { refs.q.value = ""; estado.q = ""; render(); }
+  });
+  window.addEventListener("hashchange", resaltarDesdeHash);
+
+  cargar();
+})();
+</script>
+</body>
+</html>
